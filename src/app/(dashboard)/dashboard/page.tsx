@@ -1,0 +1,112 @@
+import { auth } from '@/lib/auth'
+import { redirect } from 'next/navigation'
+import { db } from '@/db'
+import { modules, progress } from '@/db/schema'
+import { eq } from 'drizzle-orm'
+import Link from 'next/link'
+import { TopBar } from '@/components/layout/TopBar'
+import { Card, CardContent } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+
+type ModuleType = 'les' | 'flashcard' | 'quiz' | 'mock_examen' | 'examen'
+
+const typeIconMap: Record<ModuleType, string> = {
+  les: '📖',
+  flashcard: '🃏',
+  quiz: '🎯',
+  mock_examen: '📝',
+  examen: '🏆',
+}
+
+function getModuleRoute(type: ModuleType, id: string): string {
+  switch (type) {
+    case 'les':
+      return `/les/${id}`
+    case 'flashcard':
+      return `/flashcard/${id}`
+    case 'quiz':
+      return `/quiz/${id}`
+    case 'mock_examen':
+    case 'examen':
+      return `/examen/${id}`
+  }
+}
+
+export default async function DashboardPage() {
+  const session = await auth()
+  if (!session) redirect('/login')
+
+  const alleModules = await db.select().from(modules).orderBy(modules.volgorde)
+  const alleProgress = await db.select().from(progress).where(eq(progress.userId, session.user.id))
+
+  const modulesMetStatus = alleModules.map((m) => ({
+    id: m.id,
+    titel: m.titel,
+    type: m.type as ModuleType,
+    voltooid: alleProgress.find((p) => p.moduleId === m.id)?.voltooid ?? false,
+  }))
+
+  const voortgangPct = alleModules.length
+    ? Math.round((modulesMetStatus.filter((m) => m.voltooid).length / alleModules.length) * 100)
+    : 0
+
+  const naam = session.user.name ?? session.user.email ?? 'Gebruiker'
+
+  return (
+    <>
+      <TopBar title="Dashboard" />
+      <div className="flex-1 p-6 space-y-8">
+        {/* Welcome + overall progress */}
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-100">
+            Welkom terug, {naam}!
+          </h2>
+          <div className="max-w-md space-y-2">
+            <div className="flex items-center justify-between text-sm text-slate-400">
+              <span>Totale voortgang</span>
+              <span className="text-blue-400 font-semibold">{voortgangPct}%</span>
+            </div>
+            <Progress value={voortgangPct} className="h-3 [&>div]:bg-green-400" />
+          </div>
+        </div>
+
+        {/* Module cards grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {modulesMetStatus.map((module) => {
+            const href = getModuleRoute(module.type, module.id)
+            return (
+              <Link key={module.id} href={href}>
+                <Card className="bg-slate-800 border-slate-700 hover:border-blue-400 transition-colors cursor-pointer h-full">
+                  <CardContent className="p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-2xl">{typeIconMap[module.type]}</span>
+                      {module.voltooid ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-green-400/10 text-green-400 border border-green-400/20">
+                          ✓ Voltooid
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-slate-700 text-slate-400 border border-slate-600">
+                          Niet gestart
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium text-slate-200 leading-snug">
+                      {module.titel}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
+            )
+          })}
+        </div>
+
+        {alleModules.length === 0 && (
+          <div className="text-center py-16 text-slate-500">
+            <p className="text-4xl mb-3">📚</p>
+            <p className="text-lg">Nog geen modules beschikbaar.</p>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
