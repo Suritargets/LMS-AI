@@ -29,7 +29,13 @@ export function TopBar({ title = 'Dashboard' }: TopBarProps) {
         <h1 className="text-lg font-semibold text-slate-100">{title}</h1>
       </div>
 
-      <DropdownMenu>
+      <div className="flex items-center gap-3">
+        {bedrijfNaam && (
+          <span className="bg-slate-700 text-blue-400 px-2 py-0.5 rounded text-xs font-medium">
+            {bedrijfNaam}
+          </span>
+        )}
+        <DropdownMenu>
         <DropdownMenuTrigger
           className="w-9 h-9 rounded-full bg-blue-400 text-slate-950 font-bold text-sm hover:bg-blue-300 cursor-pointer select-none flex items-center justify-center"
         >
@@ -51,6 +57,7 @@ export function TopBar({ title = 'Dashboard' }: TopBarProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
     </header>
   )
 }
