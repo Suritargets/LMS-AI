@@ -19,8 +19,12 @@ export function TopBar({ title = 'Dashboard' }: TopBarProps) {
   const { data: session } = useSession()
 
   const userName = session?.user?.name ?? session?.user?.email ?? 'Gebruiker'
-  const bedrijfNaam = (session?.user as { bedrijfNaam?: string })?.bedrijfNaam ?? ''
+  const bedrijfNaam = session?.user?.bedrijfNaam ?? ''
   const initial = userName.charAt(0).toUpperCase()
+
+  function handleSignOut() {
+    signOut({ callbackUrl: '/login' })
+  }
 
   return (
     <header className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950">
@@ -37,6 +41,7 @@ export function TopBar({ title = 'Dashboard' }: TopBarProps) {
         )}
         <DropdownMenu>
         <DropdownMenuTrigger
+          aria-label="Gebruikersmenu"
           className="w-9 h-9 rounded-full bg-blue-400 text-slate-950 font-bold text-sm hover:bg-blue-300 cursor-pointer select-none flex items-center justify-center"
         >
           {initial}
@@ -51,7 +56,7 @@ export function TopBar({ title = 'Dashboard' }: TopBarProps) {
           <DropdownMenuSeparator className="bg-slate-700" />
           <DropdownMenuItem
             className="cursor-pointer hover:bg-slate-800 focus:bg-slate-800"
-            onClick={() => signOut({ callbackUrl: '/login' })}
+            onClick={handleSignOut}
           >
             Uitloggen
           </DropdownMenuItem>

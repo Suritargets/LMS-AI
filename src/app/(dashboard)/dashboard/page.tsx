@@ -10,6 +10,12 @@ import { Progress } from '@/components/ui/progress'
 
 type ModuleType = 'les' | 'flashcard' | 'quiz' | 'mock_examen' | 'examen'
 
+const validModuleTypes = ['les', 'flashcard', 'quiz', 'mock_examen', 'examen'] as const
+
+function isModuleType(t: string): t is ModuleType {
+  return (validModuleTypes as readonly string[]).includes(t)
+}
+
 const typeIconMap: Record<ModuleType, string> = {
   les: '📖',
   flashcard: '🃏',
@@ -39,12 +45,15 @@ export default async function DashboardPage() {
   const alleModules = await db.select().from(modules).orderBy(modules.volgorde)
   const alleProgress = await db.select().from(progress).where(eq(progress.userId, session.user.id))
 
-  const modulesMetStatus = alleModules.map((m) => ({
-    id: m.id,
-    titel: m.titel,
-    type: m.type as ModuleType,
-    voltooid: alleProgress.find((p) => p.moduleId === m.id)?.voltooid ?? false,
-  }))
+  const modulesMetStatus = alleModules.flatMap((m) => {
+    if (!isModuleType(m.type)) return []
+    return [{
+      id: m.id,
+      titel: m.titel,
+      type: m.type,
+      voltooid: alleProgress.find((p) => p.moduleId === m.id)?.voltooid ?? false,
+    }]
+  })
 
   const voortgangPct = alleModules.length
     ? Math.round((modulesMetStatus.filter((m) => m.voltooid).length / alleModules.length) * 100)

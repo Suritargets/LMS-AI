@@ -63,6 +63,10 @@ function getModuleRoute(type: ModuleItem['type'], id: string): string {
 export function AppSidebar({ modules, voortgangPct, session }: AppSidebarProps) {
   const pathname = usePathname()
 
+  function handleSignOut() {
+    signOut({ callbackUrl: '/login' })
+  }
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -121,7 +125,7 @@ export function AppSidebar({ modules, voortgangPct, session }: AppSidebarProps) 
             variant="outline"
             size="sm"
             className="w-full text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white"
-            onClick={() => signOut({ callbackUrl: '/login' })}
+            onClick={handleSignOut}
           >
             Uitloggen
           </Button>
