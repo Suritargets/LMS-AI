@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -18,14 +19,19 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const result = await signIn('credentials', {
-      email, password, redirect: false,
-    })
-    setLoading(false)
-    if (result?.error) {
-      setError('Onjuist e-mailadres of wachtwoord.')
-    } else {
-      router.push('/dashboard')
+    try {
+      const result = await signIn('credentials', {
+        email, password, redirect: false,
+      })
+      if (result?.error) {
+        setError('Onjuist e-mailadres of wachtwoord.')
+      } else {
+        router.push('/dashboard')
+      }
+    } catch {
+      setError('Er is een fout opgetreden. Probeer opnieuw.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -52,7 +58,7 @@ export default function LoginPage() {
             {loading ? 'Bezig...' : 'Inloggen'}
           </Button>
           <p className="text-gray-400 text-sm text-center">
-            Nog geen account? <a href="/signup" className="text-blue-400 hover:underline">Registreren</a>
+            Nog geen account? <Link href="/signup" className="text-blue-400 hover:underline">Registreren</Link>
           </p>
         </form>
       </CardContent>

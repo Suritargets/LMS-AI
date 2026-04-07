@@ -39,7 +39,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     jwt({ token, user }) {
       if (user) {
         token.id = user.id
-        token.bedrijfNaam = (user as any).bedrijfNaam
+        token.bedrijfNaam = user.bedrijfNaam
       }
       return token
     },

@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -22,17 +23,22 @@ export default function SignupPage() {
       return
     }
     setLoading(true)
-    const res = await fetch('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    setLoading(false)
-    if (!res.ok) {
-      const data = await res.json()
-      setError(data.error || 'Registratie mislukt.')
-    } else {
-      router.push('/login')
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) {
+        const data = await res.json()
+        setError(data.error || 'Registratie mislukt.')
+      } else {
+        router.push('/login')
+      }
+    } catch {
+      setError('Er is een fout opgetreden. Probeer opnieuw.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -63,7 +69,7 @@ export default function SignupPage() {
             {loading ? 'Bezig...' : 'Registreren'}
           </Button>
           <p className="text-gray-400 text-sm text-center">
-            Al een account? <a href="/login" className="text-blue-400 hover:underline">Inloggen</a>
+            Al een account? <Link href="/login" className="text-blue-400 hover:underline">Inloggen</Link>
           </p>
         </form>
       </CardContent>
