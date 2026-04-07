@@ -17,6 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     id: m.id,
     titel: m.titel,
     type: m.type,
+    volgorde: m.volgorde,
     voltooid: alleProgress.find((p) => p.moduleId === m.id)?.voltooid ?? false,
   }))
 

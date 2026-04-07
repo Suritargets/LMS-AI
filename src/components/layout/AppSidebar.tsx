@@ -22,7 +22,13 @@ interface ModuleItem {
   id: string
   titel: string
   type: 'les' | 'flashcard' | 'quiz' | 'mock_examen' | 'examen'
+  volgorde: number
   voltooid: boolean
+}
+
+function isModuleUnlocked(modules: ModuleItem[], index: number): boolean {
+  if (index === 0) return true
+  return modules[index - 1].voltooid
 }
 
 interface AppSidebarProps {
@@ -79,21 +85,32 @@ export function AppSidebar({ modules, voortgangPct, session }: AppSidebarProps) 
         <SidebarGroup>
           <SidebarGroupLabel>AI Training NL</SidebarGroupLabel>
           <SidebarMenu>
-            {modules.map((module) => {
+            {modules.map((module, index) => {
               const href = getModuleRoute(module.type, module.id)
               const isActive = pathname === href
+              const unlocked = isModuleUnlocked(modules, index)
               return (
                 <SidebarMenuItem key={module.id}>
-                  <SidebarMenuButton
-                    isActive={isActive}
-                    render={<Link href={href} />}
-                  >
-                    <span>{typeIconMap[module.type]}</span>
-                    <span className="flex-1 truncate">{module.titel}</span>
-                    {module.voltooid && (
-                      <span className="text-green-400 text-sm font-semibold">✓</span>
-                    )}
-                  </SidebarMenuButton>
+                  {unlocked ? (
+                    <SidebarMenuButton
+                      isActive={isActive}
+                      render={<Link href={href} />}
+                    >
+                      <span>{typeIconMap[module.type]}</span>
+                      <span className="flex-1 truncate">{module.titel}</span>
+                      {module.voltooid && (
+                        <span className="text-green-400 text-sm font-semibold">✓</span>
+                      )}
+                    </SidebarMenuButton>
+                  ) : (
+                    <SidebarMenuButton
+                      className="opacity-40 cursor-not-allowed"
+                      disabled
+                    >
+                      <span>🔒</span>
+                      <span className="flex-1 truncate">{module.titel}</span>
+                    </SidebarMenuButton>
+                  )}
                 </SidebarMenuItem>
               )
             })}

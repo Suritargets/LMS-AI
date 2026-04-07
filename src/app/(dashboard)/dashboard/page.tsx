@@ -51,6 +51,7 @@ export default async function DashboardPage() {
       id: m.id,
       titel: m.titel,
       type: m.type,
+      volgorde: m.volgorde,
       voltooid: alleProgress.find((p) => p.moduleId === m.id)?.voltooid ?? false,
     }]
   })
@@ -81,31 +82,33 @@ export default async function DashboardPage() {
 
         {/* Module cards grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {modulesMetStatus.map((module) => {
+          {modulesMetStatus.map((module, index) => {
             const href = getModuleRoute(module.type, module.id)
-            return (
-              <Link key={module.id} href={href}>
-                <Card className="bg-slate-800 border-slate-700 hover:border-blue-400 transition-colors cursor-pointer h-full">
-                  <CardContent className="p-5 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-2xl">{typeIconMap[module.type]}</span>
-                      {module.voltooid ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-green-400/10 text-green-400 border border-green-400/20">
-                          ✓ Voltooid
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-slate-700 text-slate-400 border border-slate-600">
-                          Niet gestart
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm font-medium text-slate-200 leading-snug">
-                      {module.titel}
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
+            const unlocked = index === 0 || modulesMetStatus[index - 1].voltooid
+            const card = (
+              <Card className={`bg-slate-800 border-slate-700 transition-colors h-full relative ${unlocked ? 'hover:border-blue-400 cursor-pointer' : 'opacity-50 cursor-not-allowed'}`}>
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-2xl">{unlocked ? typeIconMap[module.type] : '🔒'}</span>
+                    {module.voltooid ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-green-400/10 text-green-400 border border-green-400/20">
+                        ✓ Voltooid
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full bg-slate-700 text-slate-400 border border-slate-600">
+                        {unlocked ? 'Niet gestart' : 'Vergrendeld'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm font-medium text-slate-200 leading-snug">
+                    {module.titel}
+                  </p>
+                </CardContent>
+              </Card>
             )
+            return unlocked
+              ? <Link key={module.id} href={href}>{card}</Link>
+              : <div key={module.id}>{card}</div>
           })}
         </div>
 
