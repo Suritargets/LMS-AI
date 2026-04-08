@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { TopBar } from '@/components/layout/TopBar'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { ResetButton } from '@/components/dashboard/ResetButton'
 
 type ModuleType = 'les' | 'flashcard' | 'quiz' | 'mock_examen' | 'examen'
 
@@ -64,13 +65,16 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <TopBar title="Dashboard" />
+      <TopBar title="Dashboard" userName={naam} bedrijfNaam={session.user.bedrijfNaam ?? ''} />
       <div className="flex-1 p-6 space-y-8">
         {/* Welcome + overall progress */}
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-slate-100">
-            Welkom terug, {naam}!
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-slate-100">
+              Welkom terug, {naam}!
+            </h2>
+            <ResetButton />
+          </div>
           <div className="max-w-md space-y-2">
             <div className="flex items-center justify-between text-sm text-slate-400">
               <span>Totale voortgang</span>

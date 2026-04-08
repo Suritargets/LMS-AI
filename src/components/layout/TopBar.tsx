@@ -1,7 +1,7 @@
 'use client'
 
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { signOut, useSession } from 'next-auth/react'
+import { signOut } from 'next-auth/react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,13 +13,11 @@ import {
 
 interface TopBarProps {
   title?: string
+  userName?: string
+  bedrijfNaam?: string
 }
 
-export function TopBar({ title = 'Dashboard' }: TopBarProps) {
-  const { data: session } = useSession()
-
-  const userName = session?.user?.name ?? session?.user?.email ?? 'Gebruiker'
-  const bedrijfNaam = session?.user?.bedrijfNaam ?? ''
+export function TopBar({ title = 'Dashboard', userName = 'Gebruiker', bedrijfNaam = '' }: TopBarProps) {
   const initial = userName.charAt(0).toUpperCase()
 
   function handleSignOut() {
